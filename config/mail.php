@@ -112,7 +112,14 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'name' => env('MAIL_FROM_NAME', 'Sea Pearl Homestay'),
     ],
+        /*
+    |--------------------------------------------------------------------------
+    | Admin Email (for booking notifications)
+    |--------------------------------------------------------------------------
+    */
+
+    'admin_email' => env('MAIL_ADMIN_EMAIL', 'seapearlhomestay059@gmail.com'),
 
 ];

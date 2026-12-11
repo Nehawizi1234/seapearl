@@ -21,6 +21,7 @@
   <script src="{{ asset('assets/js/gsap/gsap.js') }}"></script>
   <script src="{{ asset('assets/js/gsap/ScrollTrigger.js') }}"></script>
   <script src="{{ asset('assets/js/gsap/SplitText.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- template js -->
   <script src="{{ asset('assets/js/script.js') }}"></script>
   <script>

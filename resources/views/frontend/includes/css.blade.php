@@ -28,6 +28,23 @@
  <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
  <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" />
  <style>
+    /* ---------- SWEETALERT THEME MATCH ---------- */
+.sp-swal-popup {
+    border-radius: 16px !important;
+    font-family: inherit !important;
+}
+
+.sp-swal-title {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: #102445 !important;
+}
+
+.sp-swal-btn {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 10px 24px !important;
+}
      /* Background Overlay */
      .pay-modal {
          display: none;

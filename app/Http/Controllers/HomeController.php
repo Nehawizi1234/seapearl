@@ -5,255 +5,417 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Mail\ContactFormMail;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Page;
+use App\Models\ContactSubmission;
+use App\Models\Gallery;
+use App\Models\Blog;
+use App\Models\Service;
+use App\Models\OfferBanner;
+use App\Models\Activity;
+use App\Models\Room;
+use App\Models\RoomRatePlan;
 
 class HomeController extends Controller
 {
     function home()
     {
-        return view('frontend.index');
+        // Page content (for hero slider + about section)
+        $page = Page::with('sections.fields')->where('slug', 'home')->first();
+
+        // Rooms (3 featured)
+        $rooms = Room::active()
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->take(3)
+            ->get();
+
+        // Activities (limit 8 for slider)
+        $activities = Activity::active()
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->take(8)
+            ->get();
+
+        // Blogs (3 recent)
+        $blogs = Blog::where('is_active', true)
+            ->orderByDesc('published_at')
+            ->take(3)
+            ->get();
+
+        // Exclusive offers (home page top section)
+        $exclusiveOffers = OfferBanner::active()
+            ->where('section', 'home_exclusive')
+            ->orderBy('sort_order')
+            ->take(3)
+            ->get();
+
+        // Special offers (home page bottom section with tabs)
+        $specialOffers = OfferBanner::active()
+            ->where('section', 'home_special')
+            ->orderBy('sort_order')
+            ->get()
+            ->groupBy('category');  // ['summer' => [...], 'festive' => [...]]
+
+        return view('frontend.index', compact(
+            'page',
+            'rooms',
+            'activities',
+            'blogs',
+            'exclusiveOffers',
+            'specialOffers'
+        ));
     }
     function about()
     {
-        return view('frontend.about');
+        $page = Page::with('sections.fields')->where('slug', 'about')->first();
+
+        return view('frontend.about', compact('page'));
     }
+
     function contact()
     {
-        return view('frontend.contact');
+        $page = Page::with('sections.fields')->where('slug', 'contact')->first();
+
+        return view('frontend.contact', compact('page'));
     }
+
     function gallery()
     {
-        return view('frontend.gallery');
+        $page = Page::with('sections.fields')->where('slug', 'gallery')->first();
+
+        $galleries = Gallery::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('frontend.gallery', compact('page', 'galleries'));
     }
-    
-    public function roomdetails($slug = null)
-{
-    $rooms = [
-
-        'family-room' => [
-            'name' => 'Deluxe Family Room',
-            'offer' => '25% OFF',
-            'price' => '₹2,500',
-            'old_price' => '₹3,125',
-            'rating' => '4.8',
-            'reviews' => '25 Reviews',
-            'guests' => '4 Guests',
-            'bed' => '1 King Bed',
-            'size' => '320 sq.ft',
-            'max_guests' => '5',
-            'base_adults' => 5,
-            'free_children' => 2, 
-            'child_free_max_age' => 5, 
-            'max_extra_adults' => 2, 
-            'extra_adult_price' => 500,
-            'view' => 'Garden View',
-
-            'description' => 'Spacious and elegantly designed room perfect for families. Enjoy a comfortable stay with modern amenities and beautiful interiors.',
-
-'about_1' => 'Our Deluxe Family Room is perfect for families or small groups. It offers ample space, modern amenities and a relaxing ambience to make your stay truly memorable.',
-
-'about_2' => 'The room features a comfortable king-size bed, spacious interiors and a private bathroom. Large windows bring in natural light and provide beautiful views of the surrounding greenery.',
-
-            'images' => [
-    'assets/images/fwdseapearldeluxefamilyroomphotos/family.png',
-    'assets/images/fwdseapearldeluxefamilyroomphotos/family1.png',
-    'assets/images/fwdseapearldeluxefamilyroomphotos/family2.png',
-    'assets/images/fwdseapearldeluxefamilyroomphotos/family3.png',
-    'assets/images/fwdseapearldeluxefamilyroomphotos/family4.png',
-],
-
-'amenities' => [
-    ['icon' => 'fas fa-wifi', 'name' => 'Free Wi-Fi'],
-    ['icon' => 'fas fa-snowflake', 'name' => 'Air Conditioner'],
-    ['icon' => 'fas fa-tv', 'name' => 'Flat-screen TV'],
-    ['icon' => 'fas fa-glass-martini-alt', 'name' => 'Mini Fridge'],
-    ['icon' => 'fas fa-mug-hot', 'name' => 'Electric Kettle'],
-    ['icon' => 'fas fa-door-closed', 'name' => 'Wardrobe'],
-    ['icon' => 'fas fa-bath', 'name' => 'En-suite Bathroom'],
-    ['icon' => 'fas fa-shower', 'name' => 'Hot & Cold Water'],
-    ['icon' => 'fas fa-couch', 'name' => 'Seating Area'],
-    ['icon' => 'fas fa-mountain', 'name' => 'Garden View'],
-    ['icon' => 'fas fa-box', 'name' => 'Toiletries'],
-    ['icon' => 'fas fa-tint', 'name' => 'RO Water'],
-],
-
-'services' => [
-    ['icon' => 'fas fa-broom', 'name' => 'Daily Housekeeping'],
-    ['icon' => 'fas fa-concierge-bell', 'name' => 'Room Service'],
-    ['icon' => 'fas fa-shirt', 'name' => 'Laundry Service'],
-    ['icon' => 'fas fa-bell', 'name' => 'Wake-up Call'],
-    ['icon' => 'fas fa-bed', 'name' => 'Extra Bed On Request'],
-    ['icon' => 'fas fa-route', 'name' => 'Travel Assistance'],
-    ['icon' => 'fas fa-box', 'name' => 'Toiletries'],
-    ['icon' => 'fas fa-suitcase', 'name' => 'Luggage Assistance'],
-    ['icon' => 'fas fa-user-doctor', 'name' => 'Doctor On Call'],
-],
-
-],   
-        
-
-        'deluxe-double-room' => [
-            'name' => 'Deluxe Double Room',
-            'offer' => '20% OFF',
-            'price' => '₹1,600',
-            'old_price' => '₹2,000',
-            'rating' => '4.8',
-            'reviews' => '25 Reviews',
-            'guests' => '3 Guests',
-            'bed' => '1 King Bed',
-            'size' => '35 sqm',
-            'max_guests' => '4',
-            'base_adults' => 2, 
-            'free_children' => 2,
-            'child_free_max_age' => 5, 
-            'max_extra_adults' => 1,
-            'extra_adult_price' => 500,
-            'view' => 'Garden View',
-
-            'description' => 'Ideal for couples or two guests seeking extra comfort, with modern amenities and a peaceful atmosphere.',
-
-'about_1' => 'Our Deluxe Double Room offers a comfortable and relaxing stay with modern amenities and a peaceful atmosphere.',
-
-'about_2' => 'The room is thoughtfully designed for couples or guests looking for extra comfort, with a spacious interior and all the essentials for a pleasant stay.',
-
-            'images' => [
-    'assets/images/fwddeluxedoubleroom/_DSC0794.jpg',
-],
-
-'amenities' => [
-    ['icon' => 'fas fa-wifi', 'name' => 'Free Wi-Fi'],
-    ['icon' => 'fas fa-snowflake', 'name' => 'Air Conditioner'],
-    ['icon' => 'fas fa-tv', 'name' => 'Flat-screen TV'],
-    ['icon' => 'fas fa-tint', 'name' => 'RO Water'],
-],
-
-'services' => [
-    ['icon' => 'fas fa-broom', 'name' => 'Daily Housekeeping'],
-    ['icon' => 'fas fa-concierge-bell', 'name' => 'Room Service'],
-    ['icon' => 'fas fa-shirt', 'name' => 'Laundry Service'],
-    ['icon' => 'fas fa-bell', 'name' => 'Wake-up Call'],
-    ['icon' => 'fas fa-bed', 'name' => 'Extra Bed On Request'],
-    ['icon' => 'fas fa-route', 'name' => 'Travel Assistance'],
-    ['icon' => 'fas fa-box', 'name' => 'Toiletries'],
-    ['icon' => 'fas fa-suitcase', 'name' => 'Luggage Assistance'],
-    ['icon' => 'fas fa-user-doctor', 'name' => 'Doctor On Call'],
-],
-
-],
-        'standar-room' => [
-            'name' => 'Standard Room',
-            'offer' => '17% OFF',
-            'price' => '₹1,500',
-            'old_price' => '₹1,800',
-            'rating' => '4.7',
-            'reviews' => '20 Reviews',
-            'guests' => '3 Guests',
-            'bed' => '1 King Bed',
-            'size' => '33 sqm',
-            'max_guests' => '3',
-            'base_adults' => 2, 
-            'free_children' => 2, 
-            'child_free_max_age' => 5, 
-            'max_extra_adults' => 1,
-            'extra_adult_price' => 500,
-            'view' => 'Garden View',
-
-            'description' => 'A cozy and comfortable room for a relaxing stay, designed with essential amenities for a pleasant visit.',
-
-'about_1' => 'Our Standard Room is designed for guests looking for a comfortable and peaceful stay with all the essential amenities.',
-
-'about_2' => 'The room offers a cozy interior, comfortable bedding and a relaxing atmosphere, making it a great choice for a pleasant stay.',
-
-            'images' => [
-    'assets/images/fwdstandardroom/_DSC0812.jpg',
-],
-
-'amenities' => [
-    ['icon' => 'fas fa-wifi', 'name' => 'Free Wi-Fi'],
-    ['icon' => 'fas fa-snowflake', 'name' => 'Air Conditioner'],
-    ['icon' => 'fas fa-tv', 'name' => 'Flat-screen TV'],
-    ['icon' => 'fas fa-tint', 'name' => 'RO Water'],
-],
-
-'services' => [
-    ['icon' => 'fas fa-broom', 'name' => 'Daily Housekeeping'],
-    ['icon' => 'fas fa-concierge-bell', 'name' => 'Room Service'],
-    ['icon' => 'fas fa-shirt', 'name' => 'Laundry Service'],
-    ['icon' => 'fas fa-bell', 'name' => 'Wake-up Call'],
-    ['icon' => 'fas fa-bed', 'name' => 'Extra Bed On Request'],
-    ['icon' => 'fas fa-route', 'name' => 'Travel Assistance'],
-    ['icon' => 'fas fa-box', 'name' => 'Toiletries'],
-    ['icon' => 'fas fa-suitcase', 'name' => 'Luggage Assistance'],
-    ['icon' => 'fas fa-user-doctor', 'name' => 'Doctor On Call'],
-],
-
-],   // Standard Room close
-
-];   // $rooms array close
-
-if (!$slug || !isset($rooms[$slug])) {
-    abort(404);
-}
-
-    $room = $rooms[$slug];
-
-    return view('frontend.roomdetails', compact('room', 'slug'));
-}
 
     function rooms()
     {
-        return view('frontend.rooms');
+        $rooms = Room::active()
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('frontend.rooms', compact('rooms'));
     }
+    function checkout()
+    {
+        return view('frontend.checkout');
+    }
+    public function roomdetails($slug = null)
+    {
+        if (!$slug) {
+            // Agar slug nahi, to first room show karo
+            $room = Room::active()->orderBy('sort_order')->first();
+            if (!$room) abort(404, 'No rooms available');
+            return redirect()->route('page.roomdetails', $room->slug);
+        }
+
+        $room = Room::with(['amenities', 'services', 'activeRatePlans'])
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->first();
+
+        if (!$room) {
+            abort(404, 'Room not found');
+        }
+
+        return view('frontend.roomdetails', compact('room'));
+    }
+
     function activity()
     {
-        return view('frontend.activity');
+        $page = Page::with('sections.fields')->where('slug', 'activity')->first();
+
+        $activities = Activity::active()
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('frontend.activity', compact('page', 'activities'));
     }
+
     function blogs()
     {
-        return view('frontend.blogs');
+        $page = Page::with('sections.fields')->where('slug', 'blogs')->first();
+
+        $blogs = Blog::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderByDesc('published_at')
+            ->get();
+
+        return view('frontend.blogs', compact('page', 'blogs'));
     }
+
     function services()
     {
-        return view('frontend.services');
+        $page = Page::with('sections.fields')->where('slug', 'services')->first();
+
+        $cabServices = Service::active()
+            ->cab()
+            ->orderBy('sort_order')
+            ->get();
+
+        $ferryServices = Service::active()
+            ->ferry()
+            ->orderBy('sort_order')
+            ->get();
+
+        $offerBanners = OfferBanner::active()
+            ->where('section', 'services_page')
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('frontend.services', compact(
+            'page',
+            'cabServices',
+            'ferryServices',
+            'offerBanners'
+        ));
     }
-    function blogDetails()
+
+    function blogDetails($slug = null)
     {
-        return view('frontend.blog-details');
+        $page = Page::with('sections.fields')->where('slug', 'blog-detail')->first();
+
+        $blog = $slug
+            ? Blog::where('slug', $slug)->where('is_active', true)->first()
+            : Blog::where('is_active', true)->orderByDesc('published_at')->first();
+
+        if (!$blog) {
+            abort(404);
+        }
+
+        $recentPosts = Blog::where('is_active', true)
+            ->where('id', '!=', $blog->id)
+            ->orderByDesc('published_at')
+            ->take(3)
+            ->get();
+
+        return view('frontend.blog-details', compact('page', 'blog', 'recentPosts'));
     }
-    
-   public function sendContact(Request $request)
-{
-    $request->validate([
-        'name'    => 'nullable|string|max:255',
-        'email'   => 'nullable|email',
-        'phone'   => 'nullable|string|max:20',
-        'message' => 'nullable|string',
-    ]);
 
-    $data = [
-        'name'         => $request->input('name'),
-        'email'        => $request->input('email'),
-        'phone'        => $request->input('phone'),
-        'subject'      => $request->input('subject'),
-        'service_type' => $request->input('service_type'),
-        'room_type'    => $request->input('room_type'),
-        'guests'       => $request->input('guests'),
-        'message'      => $request->input('message'),
-        'source'       => $request->input('source'),
-    ];
+    public function sendContact(Request $request)
+    {
+        $data = $request->validate([
+            'name'    => 'nullable|string|max:255',
+            'email'   => 'nullable|email|max:255',
+            'phone'   => 'nullable|string|max:20',
+            'subject' => 'nullable|string|max:255',
+            'message' => 'nullable|string|max:5000',
+            'source'  => 'nullable|string|max:100',
+        ]);
 
-    try {
-        Mail::to('seapearlhomestay059@gmail.com')->send(new ContactFormMail($data));
+        // 1. Save to DB
+        ContactSubmission::create(array_merge($data, [
+            'ip_address' => $request->ip(),
+        ]));
+
+        // 2. Send email (best-effort; ignore if it fails)
+        try {
+            Mail::to('seapearlhomestay059@gmail.com')->send(new ContactFormMail($data));
+        } catch (\Exception $e) {
+            \Log::error('Contact email failed: ' . $e->getMessage());
+        }
+
+        // 3. Response
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Thank you! Your message has been sent successfully.',
+            ]);
+        }
+
+        return back()->with('success', 'Thank you! Your message has been sent successfully.');
+    }
+    /**
+     * Cab Booking Form Submit
+     */
+    public function sendCabBooking(Request $request)
+    {
+        $data = $request->validate([
+            'name'    => 'required|string|max:255',
+            'email'   => 'required|email|max:255',
+            'phone'   => 'required|string|max:20',
+            'cab'     => 'required|string|max:100',
+            'time'    => 'nullable|string|max:20',
+            'date'    => 'nullable|date',
+            'pickup'  => 'nullable|string|max:255',
+            'message' => 'nullable|string|max:2000',
+        ]);
+
+        // Compose message
+        $composedMessage = "CAB BOOKING REQUEST\n\n";
+        $composedMessage .= "Cab Type: {$data['cab']}\n";
+        $composedMessage .= "Travel Date: " . ($data['date'] ?? '—') . "\n";
+        $composedMessage .= "Pickup Time: " . ($data['time'] ?? '—') . "\n";
+        $composedMessage .= "Pickup Point: " . ($data['pickup'] ?? '—') . "\n";
+        $composedMessage .= "\nMessage: " . ($data['message'] ?? '—');
+
+        // Save to DB
+        ContactSubmission::create([
+            'source'     => 'cab',
+            'name'       => $data['name'],
+            'email'      => $data['email'],
+            'phone'      => $data['phone'],
+            'subject'    => 'Cab Booking — ' . $data['cab'],
+            'message'    => $composedMessage,
+            'ip_address' => $request->ip(),
+        ]);
+
+        // Send email to ADMIN
+        try {
+            Mail::to('seapearlhomestay059@gmail.com')
+                ->send(new ContactFormMail([
+                    'name'    => $data['name'],
+                    'email'   => $data['email'],
+                    'phone'   => $data['phone'],
+                    'subject' => 'Cab Booking — ' . $data['cab'],
+                    'message' => $composedMessage,
+                    'source'  => 'Cab Booking Form',
+                ]));
+        } catch (\Exception $e) {
+            \Log::error('Cab booking admin email failed: ' . $e->getMessage());
+        }
+
+        // Send email to USER (confirmation)
+        try {
+            Mail::to($data['email'])->send(new \App\Mail\ServiceBookingConfirmationMail([
+                'name'         => $data['name'],
+                'service_type' => 'Cab',
+                'service_name' => $data['cab'],
+                'date'         => $data['date'] ?? '—',
+                'time'         => $data['time'] ?? '—',
+                'pickup'       => $data['pickup'] ?? '—',
+                'message'      => $data['message'] ?? '',
+            ]));
+        } catch (\Exception $e) {
+            \Log::error('Cab booking user email failed: ' . $e->getMessage());
+        }
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Thank you! Your cab booking request has been received. We will contact you shortly.',
+        ]);
+    }
+
+    /**
+     * Ferry Booking Form Submit
+     */
+    public function sendFerryBooking(Request $request)
+    {
+        $data = $request->validate([
+            'name'         => 'required|string|max:255',
+            'email'        => 'required|email|max:255',
+            'phone'        => 'required|string|max:20',
+            'pax'          => 'required|integer|min:1',
+            'child'        => 'nullable|integer|min:0',
+            'ferry'        => 'required|string|max:100',
+            'trip_type'    => 'required|string|max:50',
+            'route'        => 'nullable|string|max:255',
+            'message'      => 'nullable|string|max:2000',
+
+            // One-way fields
+            'from'         => 'nullable|string|max:100',
+            'to'           => 'nullable|string|max:100',
+            'travel_date'  => 'nullable|date',
+
+            // Round trip — dynamic legs array
+            'legs'         => 'nullable|array|min:1',
+            'legs.*.from'  => 'required_with:legs|string|max:100',
+            'legs.*.to'    => 'required_with:legs|string|max:100',
+            'legs.*.date'  => 'nullable|date',
+        ]);
+
+        $tripType = $data['trip_type'] ?? 'One Way';
+
+        // Compose message
+        $msg = "FERRY BOOKING REQUEST\n\n";
+        $msg .= "Ferry: {$data['ferry']}\n";
+        $msg .= "Trip Type: {$tripType}\n\n";
+
+        if ($tripType === 'Round Trip' && !empty($data['legs'])) {
+            foreach ($data['legs'] as $i => $leg) {
+                $msg .= "LEG " . ($i + 1) . "\n";
+                $msg .= "  From: " . ($leg['from'] ?? '—') . "\n";
+                $msg .= "  To: "   . ($leg['to'] ?? '—')   . "\n";
+                $msg .= "  Date: " . (!empty($leg['date']) ? $leg['date'] : '—') . "\n\n";
+            }
+        } else {
+            // One-way
+            $msg .= "From: " . ($data['from'] ?? '—') . "\n";
+            $msg .= "To: "   . ($data['to'] ?? '—')   . "\n";
+            $msg .= "Travel Date: " . ($data['travel_date'] ?? '—') . "\n\n";
+        }
+
+        if (!empty($data['route'])) {
+            $msg .= "Route/Points: {$data['route']}\n";
+        }
+
+        $msg .= "Passengers: {$data['pax']}\n";
+        $msg .= "Children: " . ($data['child'] ?? 0) . "\n";
+        $msg .= "\nMessage: " . ($data['message'] ?? '—');
+
+        // Save to DB
+        ContactSubmission::create([
+            'source'     => 'ferry',
+            'name'       => $data['name'],
+            'email'      => $data['email'],
+            'phone'      => $data['phone'],
+            'subject'    => 'Ferry Booking — ' . $data['ferry'] . ' (' . $tripType . ')',
+            'message'    => $msg,
+            'ip_address' => $request->ip(),
+        ]);
+
+        // Send to ADMIN
+        try {
+            Mail::to('seapearlhomestay059@gmail.com')
+                ->send(new ContactFormMail([
+                    'name'    => $data['name'],
+                    'email'   => $data['email'],
+                    'phone'   => $data['phone'],
+                    'subject' => 'Ferry Booking — ' . $data['ferry'],
+                    'message' => $msg,
+                    'source'  => 'Ferry Booking Form',
+                ]));
+        } catch (\Exception $e) {
+            \Log::error('Ferry admin email failed: ' . $e->getMessage());
+        }
+
+        // Send to USER
+        try {
+            Mail::to($data['email'])->send(new \App\Mail\ServiceBookingConfirmationMail([
+                'name'         => $data['name'],
+                'service_type' => 'Ferry',
+                'service_name' => $data['ferry'],
+                'trip_type'    => $tripType,
+                'legs'         => $tripType === 'Round Trip' ? ($data['legs'] ?? []) : [],
+                'date'         => $tripType === 'Round Trip'
+                    ? (!empty($data['legs'][0]['date']) ? $data['legs'][0]['date'] : '—')
+                    : ($data['travel_date'] ?? '—'),
+                'time'         => null,
+                'pickup'       => $tripType === 'Round Trip'
+                    ? 'Multiple legs — see itinerary below'
+                    : (($data['from'] ?? '—') . ' → ' . ($data['to'] ?? '—')),
+                'message'      => $data['message'] ?? '',
+            ]));
+        } catch (\Exception $e) {
+            \Log::error('Ferry user email failed: ' . $e->getMessage());
+        }
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'Thank you! Your message has been sent successfully.',
+            'message' => 'Thank you! Your ferry booking request has been received. We will contact you shortly.',
         ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status'  => 'error',
-            'message' => 'Sorry, something went wrong. Please try again later.',
-        ], 500);
     }
-} 
-    
+    public function terms()
+    {
+        return view('frontend.terms');
+    }
+
+    public function privacy()
+    {
+        return view('frontend.privacy');
+    }
 }

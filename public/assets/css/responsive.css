@@ -1224,34 +1224,14 @@
         margin-top: 60px;
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
 
+  .about-one__img img {
+            width: 500px;
+            height: 500px;
+        }
 
 
 
@@ -1306,11 +1286,15 @@
     }
 
     .about-one__main-tab-box .tab-buttons {
+        display:none;
         margin-bottom: 60px;
         flex-wrap: wrap;
         gap: 10px;
     }
-
+.about-one__img img {
+    width: 375px;
+    height: 375px;
+}
     .about-one__points-box {
         gap: 15px;
         flex-direction: column;
@@ -1422,7 +1406,7 @@
     }
 
     .testimonial-one {
-        padding: 50px 0 80px;
+        padding: 50px 0 0px;
     }
 
     .contact-one__inner {
@@ -1705,6 +1689,7 @@
     }
 
     .about-three__img-2 {
+       display: none;
         position: relative;
         bottom: 0;
         right: 0;
@@ -1717,6 +1702,7 @@
     }
 
     .about-three__experience {
+        display:none;
         position: relative;
         top: 0;
         right: 0;
@@ -1899,7 +1885,7 @@
     }
 
     .offer-two {
-        padding: 80px 0 0px;
+        padding: 50px 0 50px;
     }
 
     .team-three {
@@ -3256,7 +3242,7 @@
 
     .main-slider__content {
         padding-top: 96px;
-        padding-bottom: 165px;
+        /*padding-bottom: 165px;*/
     }
 
 

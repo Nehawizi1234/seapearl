@@ -33,7 +33,9 @@
         @endif
 
         @if(!empty($data['message']))
-        <tr><td><strong>Message:</strong></td><td>{{ $data['message'] }}</td></tr>
+        <tr><td><strong>Message:</strong></td><td style="padding: 16px; font-size: 13px; color:#333; line-height:1.7; white-space: pre-wrap; font-family: 'Courier New', monospace;">
+    {{ $data['message'] }}
+</td></tr>
         @endif
 
         @if(!empty($data['source']))
